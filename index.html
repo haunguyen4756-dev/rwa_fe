@@ -202,8 +202,8 @@ const FIREBASE_CONFIG={
 };
 const FIREBASE_READY=!/^YOUR_/.test(FIREBASE_CONFIG.apiKey)&&!/^YOUR_/.test(FIREBASE_CONFIG.projectId);
 /* ================================================================ */
-const API=['localhost','127.0.0.1'].includes(location.hostname)?'':'https://rwa-be-d2vi.onrender.com';
-const POLL_MS=15000, $=s=>document.querySelector(s);
+const API=['localhost','127.0.0.1'].includes(location.hostname)||location.hostname.endsWith('.vercel.app')?'':'https://rwa-be-1qcp.onrender.com';
+const POLL_MS=30000, $=s=>document.querySelector(s);
 /* Retries while the server wakes up or restarts (the browser reports that as "Failed to fetch"). */
 async function apiFetch(path,opt={}){const wait=[2000,5000];
   for(let i=0;;i++){
