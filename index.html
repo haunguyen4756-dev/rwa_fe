@@ -115,7 +115,9 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px
 .chainbar .tab.on::after{content:"";position:absolute;left:24%;right:24%;bottom:1px;height:2px;border-radius:2px;background:var(--cc,var(--disc));box-shadow:0 0 10px var(--cc,var(--disc))}
 .cg{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:11px;color:#071014;background:var(--cc,#80959d);box-shadow:0 0 0 2px rgba(255,255,255,.06)}
 .cgi{object-fit:cover;background:#fff;padding:0}
-.cgi.cgb{object-fit:contain;padding:5px} /* square mark inside the white disc, not cropped */
+.cgi.cgb{object-fit:contain;padding:0;background:transparent;border-radius:5px;width:20px;height:20px}
+#alerts{max-height:min(560px,70vh);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+#alerts .al:first-child{margin-top:0} /* square mark inside the white disc, not cropped */
 .chainbar .tab i{background:var(--bad);color:#fff;font-size:10.5px;padding:1px 6px;margin-left:1px}
 .tools-r{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
 .status{display:inline-flex;align-items:center;gap:0;border:1px solid var(--ln);border-radius:99px;background:rgba(13,25,32,.7);font-size:12px;color:var(--mut);overflow:hidden;white-space:nowrap}
@@ -131,6 +133,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px
 .n{gap:11px}
 .av{position:relative;flex:none;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 4px 10px -4px rgba(0,0,0,.6);overflow:visible}
 .av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:contain;padding:5px;background:#fff;opacity:0;transition:opacity .2s}.av img.ok{opacity:1}.av img.dk{background:#12181d}
+.av img[data-t="AAPL"][src*="nvstly"],.av img[data-t="SPCX"][src*="nvstly"]{filter:brightness(0);background:transparent}.av:has(img.ok[data-t="AAPL"][src*="nvstly"]) .ini,.av:has(img.ok[data-t="SPCX"][src*="nvstly"]) .ini{visibility:hidden}
 .av .ini{font-family:var(--head);font-weight:800;font-size:13px;color:#fff;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;letter-spacing:.02em}
 .av .d{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border:2px solid var(--pn);box-sizing:content-box}
 .av.gold{background:radial-gradient(circle at 30% 25%,#ffe08a,#e0a820 60%,#a87410)}
@@ -182,7 +185,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px
   </div>
   <div class="board">
     <div class="tbl"><div class="r h"><span>Pool</span><span>Metric price</span><span>Market price</span><span>Premium (bps)</span><span>Trend</span><span>Lag</span><span style="text-align:right">Quality</span></div><div id="rows"><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div><div class="r sk"><div class="n"><i class="b" style="width:65%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b" style="width:70%"></i></div><div><i class="b"></i></div><div></div><div><i class="b" style="width:50%"></i></div><div><i class="b" style="width:30%"></i></div></div></div></div>
-    <aside class="panel"><h3>Alerts</h3><div id="alerts" class="muted">No alerts. Every checked pool is within its limit.</div></aside>
+    <aside class="panel"><h3>Alerts</h3><div id="alerts" class="muted" tabindex="0" role="region" aria-label="Alert list">No alerts. Every checked pool is within its limit.</div></aside>
   </div>
 </main>
 <div id="drawer"></div>
@@ -269,14 +272,18 @@ const FB_ETF=new Set('SPY QQQ IWM DIA VOO VTI IVV GLD IAU SLV TLT IBIT ARKK SMH 
 async function fbPools(chain){const c=FB_CACHE[chain];if(c&&Date.now()-c.t<3e5)return c.list;
   const F=S.fb,s=await F.getDocs(F.query(F.collection(S.db,'pools'),F.where('chain','==',String(chain))));
   const docs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.tvl||0)-(a.tvl||0)).slice(0,40);
-  const list=(await Promise.all(docs.map(async d=>{const t=await F.getDocs(F.query(F.collection(S.db,'pools',d.id,'ticks'),F.orderBy('t','desc'),F.limit(3)));
-    const h=t.docs.map(x=>x.data()).reverse();return h.length?{d,h}:null}))).filter(Boolean);
+  let saved={};try{saved=JSON.parse(store.get('fbt:'+chain)||'{}')}catch(e){}
+  const list=(await Promise.all(docs.map(async d=>{const prev=saved[d.id]||[],col=F.collection(S.db,'pools',d.id,'ticks'),newer=prev.length?[F.where('t','>',prev[prev.length-1].t)]:[];
+    const t=await F.getDocs(F.query(col,...newer,F.orderBy('t','desc'),F.limit(30)));
+    const h=prev.concat(t.docs.map(x=>x.data()).reverse()).slice(-30);saved[d.id]=h;return h.length?{d,h}:null}))).filter(Boolean);
+  store.set('fbt:'+chain,JSON.stringify(saved));
   FB_CACHE[chain]={t:Date.now(),list};return list}
 function fbPool({d,h},thr){const x=h[h.length-1],sym=String(d.sym||'?'),k=sym.toUpperCase(),age=(Date.now()-x.t)/1e3,live=!!x.live&&age<1200;
   const p={a:d.addr,pair:d.pair,sym,tvl:d.tvl,kind:/^(PAXG|XAUT)$/.test(k)?'commodity':FB_ETF.has(k.replace(/(ON|X|\.[RDS])$/,''))?'etf':'stock',tier:'unclassified',reasons:[],status:x.ok?'healthy':'unknown',
     usd:x.usd,prem:x.prem,edge:x.edge,spread:x.spread,lag:x.lag,stale:x.st,buy:null,sell:null,mult:x.ref?x.usd/(1+x.prem/1e4)/x.ref:1,
     ref:{price:x.ref,src:x.src,tk:null,ts:x.t/1000,age:Math.round(age),live,session:null},ok:true,thr:live?thr:thr*3,trk:{},loaded:false,
     hist:h.map(y=>({t:y.t,prem:y.prem,edge:y.edge,ok:y.ok,live:y.live,st:y.st}))};
+  if(p.lag==null&&h.length>3&&med(h.slice(1).map((y,i)=>y.t-h[i].t))<=9e4){const trk={};let r;for(const y of h)if(y.ref&&y.usd)r=track(trk,y.t,y.ref*p.mult,y.usd);if(r)p.lag=r.lag}
   p.sc=score(p);return p}
 function banner(m){const b=$('#banner');b.hidden=!m;b.textContent=m||''}
 async function loadData(){if(!S.chain)S.chain='4663';const chain=S.chain;S.chains=FB_CHAINS;
@@ -308,7 +315,7 @@ function oracleNote(){const a=[...S.pools.values()],bad=a.filter(noOracle).lengt
 function pnlText(){return'–'} // not recorded in Firebase
 /* ---------- token avatar + company ---------- */
 const GOLDSVG='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#7a5200" stroke-width="1.6"/><path d="M8 15.5h8M9.5 12.5h5M11 9.5h2" stroke="#7a5200" stroke-width="1.6" stroke-linecap="round"/></svg>';
-const baseTk=p=>{let t=p.ref&&p.ref.tk&&p.ref.src!=='Binance'?p.ref.tk:String(p.sym||'').replace(/(\.[rds]|on|x)$/i,'').replace(/^[xb](?=[A-Z]{2,})/,'');return String(t).toUpperCase().replace(/[^A-Z0-9.\-]/g,'')};
+const baseTk=p=>{let t=p.ref&&p.ref.tk&&p.ref.src!=='Binance'?p.ref.tk:String(p.sym||'').replace(/(\.[rdsRDS]|on|x)$/,'').replace(/^[xb](?=[A-Z]{2,})/,'');return String(t).toUpperCase().replace(/[^A-Z0-9.\-]/g,'')};
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const LOGO_BAD=new Map(),LOGO_OK=new Map(),LOGO_DARK=new Set(); // LOGO_BAD: url -> time when it may be tried again
 const logoBad=u=>(LOGO_BAD.get(u)||0)>Date.now();
@@ -317,22 +324,23 @@ const GOLDLOGO={PAXG:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYA
 function avatar(p,dc){const t=baseTk(p),h=hue(t||'?'),dot=dc==null?'':`<i class="d ${dc}"></i>`;
   const gl=GOLDLOGO[String(p.sym||'').toUpperCase()]||GOLDLOGO[t];
   if(p.kind==='commodity')return gl?`<span class="av"><img src="${gl}" alt="" style="padding:0">${dot}</span>`:`<span class="av gold">${GOLDSVG}${dot}</span>`;
+  if(t==='QQQ')return`<span class="av"><span class="ini" style="background:#000">QQQ</span>${dot}</span>`; // the icon set has no visible QQQ logo
   const src=t?logoSrcs(t,p.logo):[];
   return`<span class="av"><span class="ini" style="background:linear-gradient(135deg,hsl(${h} 55% 42%),hsl(${(h+40)%360} 60% 30%))">${esc((t||'?').slice(0,2))}</span>${src.length?`<img class="${LOGO_OK.get(t)===src[0]?'ok':''}${LOGO_DARK.has(src[0])?' dk':''}" src="${esc(src[0])}" alt="" referrerpolicy="no-referrer" data-s="${Date.now()}" data-t="${esc(t)}" data-o="${esc(p.logo||'')}">`:''}${dot}</span>`}
 const coName=p=>p.company||'';
-const spk=p=>{const d=p.hist.slice(-30).map(x=>x.prem);if(d.length<3)return'';const m=Math.max(25,...d.map(Math.abs));return`<svg viewBox="0 0 80 22" width="80" height="22"><line x1="0" x2="80" y1="11" y2="11" stroke="#1c2d36"/><polyline fill="none" stroke="${d[d.length-1]>=0?'#ffb347':'#4de1d2'}" stroke-width="1.5" points="${d.map((v,i)=>`${(i/(d.length-1)*80).toFixed(1)},${(11-v/m*10).toFixed(1)}`).join(' ')}"/></svg>`};
+const spk=p=>{const d=p.hist.slice(-30).map(x=>x.prem);if(d.length<2)return'<span class="muted">–</span>';const m=Math.max(25,...d.map(Math.abs));return`<svg viewBox="0 0 80 22" width="80" height="22"><line x1="0" x2="80" y1="11" y2="11" stroke="#1c2d36"/><polyline fill="none" stroke="${d[d.length-1]>=0?'#ffb347':'#4de1d2'}" stroke-width="1.5" points="${d.map((v,i)=>`${(i/(d.length-1)*80).toFixed(1)},${(11-v/m*10).toFixed(1)}`).join(' ')}"/></svg>`};
 function toggleWatch(a){S.watch.has(a)?S.watch.delete(a):S.watch.add(a);store.set('watch',JSON.stringify([...S.watch]));render()}
 function render(){const L=visible(),ok=[...S.pools.values()].filter(p=>p.ok),out=ok.filter(p=>Math.abs(p.edge)>p.thr).length,lags=ok.map(p=>p.lag).filter(x=>x!=null);
   const avg=ok.length?ok.reduce((s,p)=>s+Math.abs(p.prem),0)/ok.length:NaN;
   $('#stats').innerHTML=[['Tokenized assets checked',ok.length+' of '+S.pools.size],['Average premium vs market',isNaN(avg)?'–':avg.toFixed(1)+' bps'],['Mispriced beyond spread',out],['Median reaction lag',lags.length?med(lags)+' s':'–']].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
   const mk=mkt();$('#mk').innerHTML=`<i class="d ${mk.open?'':'x'}"></i>${mk.t}`;$('#mktnote').hidden=mk.open||S.demo||!ok.some(p=>p.kind==='stock'||p.kind==='etf');
-  $('#live').textContent=S.demo?'Demo data':S.cachedAt?'Cached '+ago(S.cachedAt)+' · updating…':S.fbAt?'Firebase · '+new Date(S.fbAt).toLocaleString():S.partial?'Loading market prices…':'Live · '+new Date().toLocaleTimeString();
+  $('#live').textContent=S.demo?'Demo data':S.cachedAt?'Cached '+ago(S.cachedAt)+' · updating…':S.fbAt?'':S.partial?'Loading market prices…':'Live · '+new Date().toLocaleTimeString();
   $('#rows').innerHTML=L.slice(0,S.limit).map(p=>{const bad=p.ok&&Math.abs(p.edge)>p.thr,col=p.ok?(p.prem>=0?'#ffb347':'#4de1d2'):'#80959d',w=p.ok?clamp(Math.abs(p.prem)/(p.thr*2),0,1)*50:0,dc=p.status!=='healthy'||p.oneSided?'x':bad?'w':'';
-    return`<div class="r" data-a="${p.a}"><div class="n"><button class="star ${S.watch.has(p.a)?'on':''}" aria-label="Watch pool">★</button>${avatar(p,dc)}<div class="nt"><div class="nt1"><b>${esc(p.pair)}</b>${p.kind==='etf'?'<span class="cls">ETF</span>':p.kind==='commodity'?'<span class="cls">GOLD</span>':''}<span class="tier t-${esc(p.tier)}">${esc(p.tier)}</span>${p.halt?'<small>trading halt</small>':p.corp?`<span class="cls" title="${esc(p.corp.desc)}">CORP</span>`:''}${p.status!=='healthy'?`<small>${esc(p.status)}</small>`:p.oneSided?'<small>one side</small>':p.mismatch?'<small>mapping?</small>':''}${oracleTag(p)}</div><div class="nt2"><span class="co">${esc(coName(p)||baseTk(p)||'Unknown asset')}</span>${p.issuer?`<span class="iss">${esc(p.issuer)}</span>`:''}</div></div></div>
+    return`<div class="r" data-a="${p.a}"><div class="n"><button class="star ${S.watch.has(p.a)?'on':''}" aria-label="Watch pool">★</button>${avatar(p,dc)}<div class="nt"><div class="nt1"><b>${esc(p.pair)}</b>${p.kind==='etf'?'<span class="cls">ETF</span>':p.kind==='commodity'?'<span class="cls">GOLD</span>':''}${p.halt?'<small>trading halt</small>':p.corp?`<span class="cls" title="${esc(p.corp.desc)}">CORP</span>`:''}${p.status!=='healthy'?`<small>${esc(p.status)}</small>`:p.oneSided?'<small>one side</small>':p.mismatch?'<small>mapping?</small>':''}${oracleTag(p)}</div><div class="nt2"><span class="co">${esc(coName(p)||baseTk(p)||'Unknown asset')}</span>${p.issuer?`<span class="iss">${esc(p.issuer)}</span>`:''}</div></div></div>
     <div class="m">${p.usd!=null?'$'+fx(p.usd):'–'}</div><div class="m">${p.ref?'$'+fx(p.ref.price*p.mult)+`<em>${esc(p.ref.src)}${p.ref.live?'':' · closed'}</em>`:'–'}</div>
     <div class="dv"><div class="tr"><span style="${p.prem>=0?'left:50%':'right:50%'};width:${w}%;background:${col}"></span></div><b style="color:${bad?'var(--bad)':col}">${p.ok?sg(p.prem):'–'}</b></div>
-    <div>${spk(p)}</div><div class="m">${p.lag!=null?p.lag+' s':'–'}</div><div class="g" style="color:${gcol(p.sc&&p.sc.g)}">${p.sc?p.sc.g:'–'}</div></div>`}).join('')+(L.length>S.limit?`<button class="more" id="more">Show all ${L.length} pools</button>`:'')||'<p class="muted pad">No pools match these filters yet.</p>';
-  $('#alerts').innerHTML=S.alerts.length?S.alerts.slice(0,25).map(a=>`<div class="al" data-a="${esc(a.pool)}"><b>${esc(a.pair)}</b><span class="tg">${esc(a.type)}</span><br>${esc(a.msg)}<small>${new Date(a.t).toLocaleTimeString()} · open pool</small></div>`).join(''):'No alerts. Every checked pool is within its limit.';
+    <div>${spk(p)}</div><div class="m">${p.lag!=null?p.lag+' s':'–'}</div><div class="g" title="${p.hist.length} samples" style="color:${gcol(p.sc&&p.sc.g)}">${p.sc?p.sc.g:'–'}</div></div>`}).join('')+(L.length>S.limit?`<button class="more" id="more">Show all ${L.length} pools</button>`:'')||'<p class="muted pad">No pools match these filters yet.</p>';
+  $('#alerts').innerHTML=S.alerts.length?S.alerts.slice(0,80).map(a=>`<div class="al" data-a="${esc(a.pool)}"><b>${esc(a.pair)}</b><span class="tg">${esc(a.type)}</span><br>${esc(a.msg)}<small>${new Date(a.t).toLocaleTimeString()} · open pool</small></div>`).join(''):'No alerts. Every checked pool is within its limit.';
   oracleNote();renderCls();renderChains();if(FIELD.sync)FIELD.sync(L);if(S.open)updDrawer();
   if(!S.deep&&/^#pool=/.test(location.hash)){S.deep=1;const a=location.hash.slice(6).toLowerCase();if(S.pools.has(a))drawer(a)}}
 
@@ -359,7 +367,7 @@ function updDrawer(){const p=S.pools.get(S.open);if(!p||!$('#d1'))return;const s
   ${sc?bar('Accuracy vs market (50%)',sc.acc)+bar('Provider uptime (25%)',sc.up)+bar('Consistency (15%)',sc.cons)+bar('Freshness (10%)',sc.fr):''}
   <h3>Premium history (bps)</h3>${chart(p)}
   ${same.length?`<h3>Other pools for ${esc(p.sym)}</h3>${same.map(x=>`<div class="op" data-open="${x.a}"><span>${esc(x.pair)} · ${u0(x.tvl)}</span><span>${x.ok?sg(x.prem)+' bps':'–'}</span></div>`).join('')}`:''}
-  <h3>Provider and safety</h3><div class="kv"><div><small>Provider</small>${esc(p.provider||'–')}</div><div><small>Max feed staleness</small>${esc(p.maxStale??'–')} s</div><div><small>Tier</small>${esc(p.tier)}</div><div><small>Pricing locked · paused</small>${p.locked?'locked':'changeable'} · ${p.paused?'paused':'active'}</div><div><small>Reaction lag (estimate)</small>${p.lag!=null?p.lag+' s':'collecting'}</div><div><small>Pool price unchanged for</small>${p.stale!=null?Math.round(p.stale)+' s':'–'}</div>${p.oracle?`<div><small>Stock oracle</small>${esc(p.oracle.why)}</div>`:''}</div><p class="muted">${esc((p.reasons||[]).join(', ')||'No reason codes.')}</p>
+  <h3>Provider and safety</h3><div class="kv"><div><small>Provider</small>${esc(p.provider||'–')}</div><div><small>Max feed staleness</small>${esc(p.maxStale??'–')} s</div><div><small>Pricing locked · paused</small>${p.locked?'locked':'changeable'} · ${p.paused?'paused':'active'}</div><div><small>Reaction lag (estimate)</small>${p.lag!=null?p.lag+' s':'collecting'}</div><div><small>Pool price unchanged for</small>${p.stale!=null?Math.round(p.stale)+' s':'–'}</div>${p.oracle?`<div><small>Stock oracle</small>${esc(p.oracle.why)}</div>`:''}</div><p class="muted">${esc((p.reasons||[]).join(', ')||'No reason codes.')}</p>
   <h3>Pool alerts</h3>${S.alerts.filter(x=>x.pool===p.a).slice(0,8).map(x=>`<div class="al">${esc(x.type)} · ${esc(x.msg)}<small>${new Date(x.t).toLocaleString()}</small></div>`).join('')||'<p class="muted">None.</p>'}`}
 
 /* ---------- demo data (only when /api is unreachable) ---------- */
