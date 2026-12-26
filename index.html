@@ -269,6 +269,34 @@ async function fbInit(){if(!FIREBASE_READY||S.db)return;try{const A=await import
 async function loadAlerts(){if(!S.db||S.demo)return;try{const F=S.fb,s=await F.getDocs(F.query(F.collection(S.db,'alerts'),F.orderBy('t','desc'),F.limit(100)));const seen=new Set(S.alerts.map(a=>a.t+a.pool+a.type));for(const d of s.docs){const a=d.data();if(String(a.chain)===String(S.chain)&&!seen.has(a.t+a.pool+a.type))S.alerts.push(a)}S.alerts.sort((a,b)=>b.t-a.t)}catch(e){console.warn('alerts:',e.message)}}
 async function loadHist(p){if(!S.db||S.demo||p.loaded)return;p.loaded=true;const F=S.fb;try{const s=await F.getDocs(F.query(F.collection(S.db,'pools',S.chain+'_'+p.a,'ticks'),F.orderBy('t','desc'),F.limit(500)));const old=s.docs.map(d=>d.data()).reverse().map(x=>({t:x.t,prem:x.prem,edge:x.edge,ok:x.ok,live:x.live,st:x.st}));const first=p.hist[0]?p.hist[0].t:Infinity;p.hist=old.filter(x=>x.t<first).concat(p.hist);p.sc=score(p)}catch(e){console.warn('history:',e.message)}}
 
+/* ---------- Firebase fallback: last recorded data while the backend is down ---------- */
+const FB_CHAINS=[{id:'1',name:'Ethereum'},{id:'56',name:'BNB Chain'},{id:'4663',name:'Robinhood Chain'},{id:'8453',name:'Base'}],FB_CACHE={};
+const FB_ETF=new Set('SPY QQQ IWM DIA VOO VTI IVV GLD IAU SLV TLT IBIT ARKK SMH SOXL TQQQ SQQQ'.split(' '));
+/* About 4 reads per pool (at most 40 pools), cached for 5 minutes to stay inside the free read quota. */
+async function fbPools(chain){const c=FB_CACHE[chain];if(c&&Date.now()-c.t<3e5)return c.list;
+  const F=S.fb,s=await F.getDocs(F.query(F.collection(S.db,'pools'),F.where('chain','==',String(chain))));
+  const docs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.tvl||0)-(a.tvl||0)).slice(0,40);
+  const list=(await Promise.all(docs.map(async d=>{const t=await F.getDocs(F.query(F.collection(S.db,'pools',d.id,'ticks'),F.orderBy('t','desc'),F.limit(3)));
+    const h=t.docs.map(x=>x.data()).reverse();return h.length?{d,h}:null}))).filter(Boolean);
+  FB_CACHE[chain]={t:Date.now(),list};return list}
+function fbPool({d,h},thr){const x=h[h.length-1],sym=String(d.sym||'?'),k=sym.toUpperCase(),age=(Date.now()-x.t)/1e3,live=!!x.live&&age<1200;
+  const p={a:d.addr,pair:d.pair,sym,tvl:d.tvl,kind:/^(PAXG|XAUT)$/.test(k)?'commodity':FB_ETF.has(k.replace(/(ON|X|\.[RDS])$/,''))?'etf':'stock',tier:'unclassified',reasons:[],status:x.ok?'healthy':'unknown',
+    usd:x.usd,prem:x.prem,edge:x.edge,spread:x.spread,lag:x.lag,stale:x.st,buy:null,sell:null,mult:x.ref?x.usd/(1+x.prem/1e4)/x.ref:1,
+    ref:{price:x.ref,src:x.src,tk:null,ts:x.t/1000,age:Math.round(age),live,session:null},ok:true,thr:live?thr:thr*3,trk:{},loaded:false,
+    hist:h.map(y=>({t:y.t,prem:y.prem,edge:y.edge,ok:y.ok,live:y.live,st:y.st}))};
+  p.sc=score(p);return p}
+async function showFirebase(){const chain=S.chain||'4663';
+  try{await fbInit();if(!S.db)return;const list=await fbPools(chain);if(S.live===chain||(S.chain&&S.chain!==chain))return;
+    S.chain=chain;if(!S.chains.length)S.chains=FB_CHAINS;
+    const last=Math.max(0,...list.map(x=>x.h[x.h.length-1].t)),b=$('#banner');b.hidden=false;
+    if(!list.length){b.textContent='The data server is unavailable and Firebase has no recorded data for this chain yet. Retrying automatically…';render();return}
+    if(S.cachedAt&&S.pools.size&&S.cachedAt>last)return; // the copy saved in this browser is newer
+    S.pools.clear();const thr=thrB();for(const x of list){const p=fbPool(x,thr);S.pools.set(p.a,p)}
+    S.fbAt=last;S.cachedAt=null;S.partial=false;
+    b.textContent='The data server is unavailable. Showing data recorded in Firebase, last update '+new Date(last).toLocaleString()+(Date.now()-last>18e5?'. These are NOT live prices.':'.')+' Retrying automatically…';
+    await loadAlerts();render()}
+  catch(e){console.warn('Firebase fallback:',e.message)}}
+
 /* ---------- table ---------- */
 function visible(skipCls){const t=$('#q').value.trim().toLowerCase(),only=$('#only').value,so=$('#sort').value;let a=[...S.pools.values()];if(!skipCls&&S.cls!=='all')a=a.filter(p=>clsOf(p)===S.cls);
   if(t)a=a.filter(p=>(p.pair+p.a+p.sym).toLowerCase().includes(t));
@@ -307,7 +335,7 @@ function render(){const L=visible(),ok=[...S.pools.values()].filter(p=>p.ok),out
   const avg=ok.length?ok.reduce((s,p)=>s+Math.abs(p.prem),0)/ok.length:NaN;
   $('#stats').innerHTML=[['Tokenized assets checked',ok.length+' of '+S.pools.size],['Average premium vs market',isNaN(avg)?'–':avg.toFixed(1)+' bps'],['Mispriced beyond spread',out],['Median reaction lag',lags.length?med(lags)+' s':'–']].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
   const mk=mkt();$('#mk').innerHTML=`<i class="d ${mk.open?'':'x'}"></i>${mk.t}`;$('#mktnote').hidden=mk.open||S.demo||!ok.some(p=>p.kind==='stock'||p.kind==='etf');
-  $('#live').textContent=S.demo?'Demo data':S.cachedAt?'Cached '+ago(S.cachedAt)+' · updating…':S.partial?'Loading market prices…':'Live · '+new Date().toLocaleTimeString();
+  $('#live').textContent=S.demo?'Demo data':S.cachedAt?'Cached '+ago(S.cachedAt)+' · updating…':S.fbAt?'Firebase · '+new Date(S.fbAt).toLocaleString():S.partial?'Loading market prices…':'Live · '+new Date().toLocaleTimeString();
   $('#rows').innerHTML=L.slice(0,S.limit).map(p=>{const bad=p.ok&&Math.abs(p.edge)>p.thr,col=p.ok?(p.prem>=0?'#ffb347':'#4de1d2'):'#80959d',w=p.ok?clamp(Math.abs(p.prem)/(p.thr*2),0,1)*50:0,dc=p.status!=='healthy'||p.oneSided?'x':bad?'w':'';
     return`<div class="r" data-a="${p.a}"><div class="n"><button class="star ${S.watch.has(p.a)?'on':''}" aria-label="Watch pool">★</button>${avatar(p,dc)}<div class="nt"><div class="nt1"><b>${esc(p.pair)}</b>${p.kind==='etf'?'<span class="cls">ETF</span>':p.kind==='commodity'?'<span class="cls">GOLD</span>':''}<span class="tier t-${esc(p.tier)}">${esc(p.tier)}</span>${p.halt?'<small>trading halt</small>':p.corp?`<span class="cls" title="${esc(p.corp.desc)}">CORP</span>`:''}${p.status!=='healthy'?`<small>${esc(p.status)}</small>`:p.oneSided?'<small>one side</small>':p.mismatch?'<small>mapping?</small>':''}${oracleTag(p)}</div><div class="nt2"><span class="co">${esc(coName(p)||baseTk(p)||'Unknown asset')}</span>${p.issuer?`<span class="iss">${esc(p.issuer)}</span>`:''}</div></div></div>
     <div class="m">${p.usd!=null?'$'+fx(p.usd):'–'}</div><div class="m">${p.ref?'$'+fx(p.ref.price*p.mult)+`<em>${esc(p.ref.src)}${p.ref.live?'':' · closed'}</em>`:'–'}</div>
@@ -380,11 +408,11 @@ function renderChains(){const el=$('#chains');if(!el)return;el.innerHTML=S.chain
 async function fetchSnap(chain,fast){const t0=performance.now(),q=[];if(chain)q.push('chain='+encodeURIComponent(chain));if(fast)q.push('mode=fast');const r=await apiFetch('/api/snapshot'+(q.length?'?'+q.join('&'):''));S.rtt=Math.round(performance.now()-t0);if(!r.ok){if(r.status===404&&chain){S.chain=null;store.set('chain','')}let m=r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error('Snapshot failed: '+m)}return r.json()}
 function remember(snap){S.snaps[snap.chain]={t:Date.now(),snap};if(snap.chains&&snap.chains.length)S.chains=snap.chains;try{store.set('chain',snap.chain);store.set('chains',JSON.stringify(S.chains));store.set('snap:'+snap.chain,JSON.stringify({t:Date.now(),snap:{...snap,pools:snap.pools.slice(0,200)}}))}catch(e){}}
 function apply(snap,opt){S.partial=!!snap.partial;ingest(snap,opt);render()}
-function handle(snap,want){if(want&&S.chain!==want)return false;$('#banner').hidden=true;if(!want)S.chain=snap.chain;if(snap.chains&&snap.chains.length)S.chains=snap.chains;S.cachedAt=null;if(!snap.partial)remember(snap);else S.snaps[snap.chain]=S.snaps[snap.chain]||{t:Date.now(),snap};apply(snap);if(!S.d3){S.d3=1;(window.requestIdleCallback||setTimeout)(load3D)}return true}
-function failed(e){S.fail++;const b=$('#banner');b.hidden=false;b.textContent=e.message+(S.pools.size?' Showing the last data received.':'')+' Retrying automatically…';$('#live').textContent='Reconnecting…'}
+function handle(snap,want){if(want&&S.chain!==want)return false;$('#banner').hidden=true;if(S.fbAt){S.pools.clear();S.fbAt=null}S.live=want||snap.chain;if(!want)S.chain=snap.chain;if(snap.chains&&snap.chains.length)S.chains=snap.chains;S.cachedAt=null;if(!snap.partial)remember(snap);else S.snaps[snap.chain]=S.snaps[snap.chain]||{t:Date.now(),snap};apply(snap);if(!S.d3){S.d3=1;(window.requestIdleCallback||setTimeout)(load3D)}return true}
+function failed(e){S.fail++;const b=$('#banner');b.hidden=false;b.textContent=e.message+(S.pools.size?' Showing the last data received.':'')+' Retrying automatically…';$('#live').textContent='Reconnecting…';S.live=null;showFirebase()}
 let busy=false;
 async function cycle(fast){if(busy)return;busy=true;try{if(S.demo){S.chains=[{id:'1',name:'Ethereum'},{id:'56',name:'BNB Chain'},{id:'46630',name:'Robinhood Chain'}];S.chain=S.chain==='demo'?'46630':S.chain;apply(demoSnap())}else{const want=S.chain;handle(await fetchSnap(want,fast),want)}S.fail=0}catch(e){failed(e)}finally{busy=false}}
-function switchChain(id){if(id===S.chain)return;S.chain=id;store.set('chain',id);S.pools.clear();S.alerts=[];S.fail=0;S.partial=false;const c=S.snaps[id];
+function switchChain(id){if(id===S.chain)return;S.chain=id;store.set('chain',id);S.pools.clear();S.alerts=[];S.fail=0;S.fbAt=null;S.live=null;setTimeout(()=>{if(S.chain===id&&!S.live&&!S.pools.size)showFirebase()},4000);S.partial=false;const c=S.snaps[id];
   if(c&&!c.snap.partial){S.cachedAt=Date.now()-c.t>20000?c.t:null;apply(c.snap,{cached:true})}else{S.cachedAt=null;render()}
   loadAlerts();cycle(false)}
 $('#cls').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.cls=b.dataset.k;S.limit=120;render()}});
@@ -410,6 +438,7 @@ async function init(){const t=store.get('thr');if(t)$('#thr').value=t;
   if(S.chains.length)renderChains();
   try{const c=JSON.parse(store.get('snap:'+S.chain)||'null');if(c&&c.snap){S.cachedAt=c.t;S.snaps[S.chain]=c;apply(c.snap,{cached:true})}}catch(e){}  // instant paint for returning visitors
   fbInit().then(loadAlerts);
+  setTimeout(()=>{if(!S.live&&!S.demo&&!S.pools.size)showFirebase()},4000); // backend slow or down: show recorded data meanwhile
   if(location.protocol==='file:')startDemo('This file was opened directly, so there is no data API. Run "node server.js" and open http://localhost:3000 for live data.');
   if(S.demo)await cycle();
   else{busy=true;let full=false;  // quick pass (pool prices) and full pass (adds market prices) run in parallel; whichever lands first is shown
