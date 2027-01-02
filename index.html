@@ -286,7 +286,17 @@ function fbPool({d,h},thr){const x=h[h.length-1],sym=String(d.sym||'?'),k=sym.to
   if(p.lag==null&&h.length>3&&med(h.slice(1).map((y,i)=>y.t-h[i].t))<=9e4){const trk={};let r;for(const y of h)if(y.ref&&y.usd)r=track(trk,y.t,y.ref*p.mult,y.usd);if(r)p.lag=r.lag}
   p.sc=score(p);return p}
 function banner(m){const b=$('#banner');b.hidden=!m;b.textContent=m||''}
+/* ---------- live prices from server.js; Firebase is only the fallback ---------- */
+const API_BASE=''; // if this page is hosted apart from server.js, put the server address here, e.g. 'https://my-server.example.com'
+async function loadLive(chain){
+  try{const r=await fetch(API_BASE+'/api/snapshot?chain='+encodeURIComponent(chain),{signal:AbortSignal.timeout(20000),cache:'no-store'});
+    if(!r.ok)return false;const j=await r.json();if(!Array.isArray(j.pools)||!j.pools.length||Date.now()-j.ts>6e5)return false;
+    await fbInit();if(S.chain!==chain)return true;
+    S.fbAt=null;S.partial=!!j.partial;ingest(j);banner('');await loadAlerts();if(S.chain!==chain)return true;render();
+    if(!S.d3){S.d3=1;(window.requestIdleCallback||setTimeout)(load3D)}return true}
+  catch(e){console.warn('Live API:',e.message);return false}}
 async function loadData(){if(!S.chain)S.chain='4663';const chain=S.chain;S.chains=FB_CHAINS;
+  if(await loadLive(chain))return;S.partial=false;
   try{await fbInit();if(!S.db)throw new Error('Could not load the Firebase SDK.');const list=await fbPools(chain);if(S.chain!==chain)return;
     const last=Math.max(0,...list.map(x=>x.h[x.h.length-1].t)),old=new Map(S.pools),thr=thrB();S.pools.clear();
     for(const x of list){const p=fbPool(x,thr),o=old.get(p.a);
